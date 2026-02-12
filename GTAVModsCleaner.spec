@@ -2,7 +2,7 @@
 
 
 a = Analysis(
-    ['rdr2cleaner.py'],
+    ['gtavcleaner.py'],
     pathex=[],
     binaries=[],
     datas=[],
@@ -22,7 +22,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='RDR2ModsCleaner',
+    name='GTAVModsCleaner',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -35,5 +35,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['cowboy.ico'],
+    icon=['gta.ico'],
 )

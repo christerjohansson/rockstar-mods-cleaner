@@ -12,36 +12,58 @@ def is_admin():
 
 
 def get_to_keep(root_dir):
+    keep = []
+    
+    # Always keep the cleaner itself, the config, and the disabled folder
+    keep.extend(["mods_disabled", "index.md"])
+    if getattr(sys, 'frozen', False):
+        keep.append(os.path.basename(sys.executable))
+    else:
+        keep.append(os.path.basename(__file__))
+
     # 1. Config file
     config_path = os.path.join(root_dir, 'index.md')
     if os.path.isfile(config_path):
         with open(config_path, 'r', encoding='utf-8') as f:
-            keep = [line.strip() for line in f if line.strip()]
-            if keep:
-                return keep
+            for line in f:
+                line = line.strip()
+                # Skip empty lines, markdown headers, and comments
+                if not line or line.startswith(('#', '/*', '//')):
+                    continue
+                # Remove markdown bullet point syntax if present
+                if line.startswith(('- ', '* ', '+ ')):
+                    line = line[2:].strip()
+                # Remove quotes if present
+                line = line.strip("'").strip('"')
+                if line:
+                    keep.append(line)
+        return list(set(keep))
 
     # 2. Command-line argument
     if len(sys.argv) > 1:
-        keep = sys.argv[1:]
-        return keep
+        keep.extend(sys.argv[1:])
+        return list(set(keep))
 
     # 3. Interactive input
     print("Enter comma-separated names of files/folders to keep:")
     user_input = input("To keep: ")
-    keep = [x.strip() for x in user_input.split(',') if x.strip()]
-    return keep
+    additional_keep = [x.strip() for x in user_input.split(',') if x.strip()]
+    keep.extend(additional_keep)
+    return list(set(keep))
 
 def disable_mods(root_dir):
-    items_in_root = set(os.listdir(root_dir))
+    items_in_root = os.listdir(root_dir)
     mods_disabled_dir = os.path.join(root_dir, "mods_disabled")
     os.makedirs(mods_disabled_dir, exist_ok=True)
 
     to_keep = get_to_keep(root_dir)
-    to_keep.append("mods_disabled")
+    # Use lower-case set for case-insensitive matching on Windows
+    to_keep_lower = {item.lower() for item in to_keep}
 
     for item in items_in_root:
-        if item in to_keep:
+        if item.lower() in to_keep_lower:
             continue
+        
         src_path = os.path.join(root_dir, item)
         dest_path = os.path.join(mods_disabled_dir, item)
         try:
