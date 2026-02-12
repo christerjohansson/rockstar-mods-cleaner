@@ -17,13 +17,18 @@ def get_to_keep(root_dir):
     # Always keep the cleaner itself, the config, and the disabled folder
     keep.extend(["mods_disabled", "index.md"])
     if getattr(sys, 'frozen', False):
-        keep.append(os.path.basename(sys.executable))
+        exe_name = os.path.basename(sys.executable)
+        keep.append(exe_name)
     else:
-        keep.append(os.path.basename(__file__))
+        script_name = os.path.basename(__file__)
+        keep.append(script_name)
 
     # 1. Config file
     config_path = os.path.join(root_dir, 'index.md')
+    print(f"Looking for config file at: {config_path}")
+    
     if os.path.isfile(config_path):
+        print("Config file found. Reading...")
         with open(config_path, 'r', encoding='utf-8') as f:
             for line in f:
                 line = line.strip()
@@ -37,19 +42,15 @@ def get_to_keep(root_dir):
                 line = line.strip("'").strip('"')
                 if line:
                     keep.append(line)
-        return list(set(keep))
-
-    # 2. Command-line argument
-    if len(sys.argv) > 1:
-        keep.extend(sys.argv[1:])
-        return list(set(keep))
-
-    # 3. Interactive input
-    print("Enter comma-separated names of files/folders to keep:")
-    user_input = input("To keep: ")
-    additional_keep = [x.strip() for x in user_input.split(',') if x.strip()]
-    keep.extend(additional_keep)
-    return list(set(keep))
+    else:
+        print("WARNING: index.md not found!")
+        return None
+    
+    final_keep = list(set(keep))
+    print(f"Total files/folders to keep: {len(final_keep)}")
+    # informative print
+    # print(f"Keeping: {final_keep}") 
+    return final_keep
 
 def disable_mods(root_dir):
     items_in_root = os.listdir(root_dir)
@@ -57,6 +58,11 @@ def disable_mods(root_dir):
     os.makedirs(mods_disabled_dir, exist_ok=True)
 
     to_keep = get_to_keep(root_dir)
+    
+    if not to_keep:
+        print("Error: Could not determine files to keep. Aborting to prevent deleting everything.")
+        return
+
     # Use lower-case set for case-insensitive matching on Windows
     to_keep_lower = {item.lower() for item in to_keep}
 
