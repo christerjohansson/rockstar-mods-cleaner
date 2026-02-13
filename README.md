@@ -1,6 +1,6 @@
-# RDR2Cleaner
+# Grand Theft Auto V Cleaner
 
-A simple utility to temporarily disable or restore mods in your Grand Theft AUto V game folder by moving mod files to and from a `mods_disabled` folder.
+A simple utility to temporarily disable or restore mods in your Grand Theft Auto V game folder by moving mod files to and from a `mods_disabled` folder.
 
 ## Features
 
