@@ -16,7 +16,7 @@ A simple utility to temporarily disable or restore mods in your Grand Theft AUto
 ### As a Windows Executable
 
 1. **Download or build the executable** (see below).
-2. **Place the EXE** in your GTAV game folder.
+2. **Place the EXE** in your GTA V game folder.
 3. **(Optional)**: Create a `index.md` in the same folder, listing files/folders (one per line) you want to keep. (This repo also have a vanilla list available with all files from first installation)
 4. **Run the EXE** by double-clicking it.
 5. **Choose an option:**
@@ -26,7 +26,7 @@ A simple utility to temporarily disable or restore mods in your Grand Theft AUto
 ### As a Python Script
 
 1. Make sure you have Python 3 installed.
-2. Place `gtavcleaner.py` in your GTAV game folder.
+2. Place `gtavcleaner.py` in your GTA V game folder.
 3. Open a terminal/command prompt in that folder.
 4. Run:
     ```
