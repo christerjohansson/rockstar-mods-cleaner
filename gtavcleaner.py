@@ -11,78 +11,37 @@ def is_admin():
         return False
 
 
-# Hardcoded list of files to keep (originally from index.md)
-FILES_TO_KEEP = [
-    # Base Game Files
-    'Installers', 'update', 'x64', '_CommonRedist', 'BattlEye',
-    'bink2w64.dll', 'commandline.txt', 'common.rpf', 'd3dcompiler_46.dll',
-    'd3dcsx_46.dll', 'fvad.dll', 'GFSDK_ShadowLib.win64.dll',
-    'GFSDK_TXAA.win64.dll', 'GFSDK_TXAA_AlphaResolve.win64.dll',
-    'GTA5.exe', 'GTA5_BE.exe', 'GTAVLanguageSelect.exe',
-    'GTAVLauncher.exe', 'PlayGTAV.exe', 'libcurl.dll', 'libtox.dll',
-    'opus.dll', 'opusenc.dll', 'title.rgl', 'toxmod.dll',
-    'x64a.rpf', 'x64b.rpf', 'x64c.rpf', 'x64d.rpf', 'x64e.rpf',
-    'x64f.rpf', 'x64g.rpf', 'x64h.rpf', 'x64i.rpf', 'x64j.rpf',
-    'x64k.rpf', 'x64l.rpf', 'x64m.rpf', 'x64n.rpf', 'x64o.rpf',
-    'x64p.rpf', 'x64q.rpf', 'x64r.rpf', 'x64s.rpf', 'x64t.rpf',
-    'x64u.rpf', 'x64v.rpf', 'x64w.rpf', 'zlib1.dll',
-
-    # Steam Install
-    'steam_api64.dll', 'steam_appid.txt', 'installscript.vdf',
-    'installscript_sdk.vdf', 'EntryPoints.txt',
-
-    # Epic Games Install
-    '.egstore', 'GPUPerfAPIDX11-x64.dll', 'NvPmApi.Core.win64.dll',
-    'version.txt', 'ReadMe', 'Redistributables', 'EOSSDK-Win64-Shipping.dll',
-
-    # GTA 5 Cleaner
-    'gtavcleaner.exe', 'mods_disabled', 'index.md',
-
-    # GTA 5 ENCHANCED
-    'D3D12-REDIST', 'amd_ags_x64.dll', 'amd_fidelityfx_dx12.dll',
-    'dstorage.dll', 'dstoragecore.dll', 'GFSDK_Aftermath_Lib.x64.dll',
-    'GTA5_Enhanced.exe', 'GTA5_Enhanced_BE.exe', 'nvngx_dlss.dll',
-    'oo2core_5_win64.dll', 'rpf.cache', 'sl.common.dll', 'sl.dlss.dll',
-    'sl.interposer.dll', 'XCurl.dll'
-]
-
 def get_to_keep(root_dir):
-    keep = []
-    
-    # Always keep the cleaner itself, the config, and the disabled folder
-    # (Checking dynamically in case executable is renamed)
-    if getattr(sys, 'frozen', False):
-        exe_name = os.path.basename(sys.executable)
-        keep.append(exe_name)
-    else:
-        script_name = os.path.basename(__file__)
-        keep.append(script_name)
+    # 1. Config file
+    config_path = os.path.join(root_dir, 'index.md')
+    if os.path.isfile(config_path):
+        with open(config_path, 'r', encoding='utf-8') as f:
+            keep = [line.strip() for line in f if line.strip()]
+            if keep:
+                return keep
 
-    # Add the hardcoded list
-    keep.extend(FILES_TO_KEEP)
-    
-    final_keep = list(set(keep))
-    print(f"Total files/folders to keep: {len(final_keep)}")
-    return final_keep
+    # 2. Command-line argument
+    if len(sys.argv) > 1:
+        keep = sys.argv[1:]
+        return keep
+
+    # 3. Interactive input
+    print("Enter comma-separated names of files/folders to keep:")
+    user_input = input("To keep: ")
+    keep = [x.strip() for x in user_input.split(',') if x.strip()]
+    return keep
 
 def disable_mods(root_dir):
-    items_in_root = os.listdir(root_dir)
+    items_in_root = set(os.listdir(root_dir))
     mods_disabled_dir = os.path.join(root_dir, "mods_disabled")
     os.makedirs(mods_disabled_dir, exist_ok=True)
 
     to_keep = get_to_keep(root_dir)
-    
-    if not to_keep:
-        print("Error: Could not determine files to keep. Aborting to prevent deleting everything.")
-        return
-
-    # Use lower-case set for case-insensitive matching on Windows
-    to_keep_lower = {item.lower() for item in to_keep}
+    to_keep.append("mods_disabled")
 
     for item in items_in_root:
-        if item.lower() in to_keep_lower:
+        if item in to_keep:
             continue
-        
         src_path = os.path.join(root_dir, item)
         dest_path = os.path.join(mods_disabled_dir, item)
         try:
