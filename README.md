@@ -1,65 +1,74 @@
-# RDR2Cleaner
+<p align="center">
+  <img src="img/GTAVRDR2.png" width="100%" alt="Rockstar Games Cleaner Header">
+</p>
 
-A simple utility to temporarily disable or restore mods in your Red Dead Redemption 2 game folder by moving mod files to and from a `mods_disabled` folder.
+# Rockstar Games Cleaner
 
-## Features
+A simple utility to temporarily disable or restore mods in your **Red Dead Redemption 2** or **Grand Theft Auto V** game folders by moving mod files to and from a `mods_disabled` folder.
 
-- **Disable mods:** Moves all files/folders (except those you specify) into a `mods_disabled` folder.
-- **Enable mods:** Restores all files/folders from `mods_disabled` back to the main folder.
-- Supports a config file (`index.md`) to specify files/folders to keep.
-- Works as a Windows executable or as a Python script.
+This tool helps you quickly switch between a "clean" (Vanilla) game state for Online play and a "modded" state for Single Player, without deleting your mods.
 
----
+## Versions & Branches
 
-## How to Use
+This repository hosts two distinct versions of the cleaner, maintained on separate branches:
 
-### As a Windows Executable
+| Game | Branch | Tool Name |
+|------|--------|-----------|
+| **Red Dead Redemption 2** | `main` | `rdr2cleaner.py` / `RDR2ModsCleaner.exe` |
+| **Grand Theft Auto V** | `gtav-online` | `gtavcleaner.py` / `GTAVModsCleaner.exe` |
 
-1. **Download or build the executable** (see below).
-2. **Place the EXE** in your RDR2 game folder.
-3. **(Optional)**: Create a `index.md` in the same folder, listing files/folders (one per line) you want to keep. (This repo also have a vanilla list available with all files from first installation)
-4. **Run the EXE** by double-clicking it.
-5. **Choose an option:**
-    - Enter `1` to disable mods (move mods to `mods_disabled`)
-    - Enter `2` to enable mods (restore mods from `mods_disabled`)
+### Switching Versions
+To access the specific cleaner for your game, check out the corresponding branch:
 
-### As a Python Script
+```bash
+# For GTA V
+git checkout gtav-online
 
-1. Make sure you have Python 3 installed.
-2. Place `rdr2cleaner.py` in your RDR2 game folder.
-3. Open a terminal/command prompt in that folder.
-4. Run:
-    ```
-    python rdr2cleaner.py
-    ```
-5. Follow the on-screen prompts.
+# For RDR2
+git checkout main
+```
 
----
+## Usage
 
-## How to Compile to Windows Executable
+1. **Get the Tool**: 
+   - Download the executable (.exe) from the repository (if available).
+   - Or run the Python script directly.
+2. **Place in Game Folder**:
+   - Put `RDR2ModsCleaner.exe` (or script) in your **Red Dead Redemption 2** root folder.
+   - Put `GTAVModsCleaner.exe` (or script) in your **Grand Theft Auto V** root folder.
+   - Put `index.md` in the same folder as the executable.
+3. **Run the Tool**: Double-click the executable or run the script via terminal.
+4. **Select Option**:
+   - **(1) Disable mods**: Moves all files *not* part of the base game (mods, logs, etc.) to a `mods_disabled` folder.
+   - **(2) Enable mods**: Restores files from `mods_disabled` back to the game folder.
 
-1. Install [Python](https://www.python.org/downloads/) (if not already installed).
-2. Install PyInstaller:
-    ```
-    pip install pyinstaller
-    ```
-3. Open a terminal in the folder containing `rdr2cleaner.py`.
-4. Run:
-    ```
-    pyinstaller --onefile --console --clean --icon=cowboy.ico --name "RDR2ModsCleaner" rdr2cleaner.py
-    ```
-5. The executable will be created in the `dist` folder. Move it to your RDR2 game folder.
+## How It Works
 
----
+The tool uses a predefined list of "Vanilla" (original) game files.
+- **Base Game Files**: Kept in the game folder.
+- **Unknown Files**: Assumed to be mods and moved to `mods_disabled`.
+- **Safety**: The tool never moves itself, its config (if applicable), or the `mods_disabled` folder.
 
-## Notes
+> **Note**: The GTAV version includes an embedded list of all vanilla files and requires no extra configuration. The RDR2 version works similarly but may support an optional `index.md` for custom exclusions.
 
-- The program will always keep the `mods_disabled` folder itself.
-- If no config file is found, you can enter files/folders to keep when prompted.
-- The program is designed for use in the RDR2 game folder, but can be used in any folder with similar needs.
+## Building from Source
 
----
+If you have Python installed, you can build the executable yourself using `PyInstaller`.
+
+1. Install PyInstaller:
+   ```bash
+   pip install pyinstaller
+   ```
+2. Navigate to the tool's folder (switch to the correct branch first!).
+3. Build:
+   ```bash
+   # For RDR2
+   pyinstaller --onefile --console --clean --icon=cowboy.ico --name "RDR2ModsCleaner" rdr2cleaner.py
+   
+   # For GTA V
+   pyinstaller --onefile --console --clean --icon=gta.ico --name "GTAVModsCleaner" gtavcleaner.py
+   ```
+4. The new `.exe` will be in the `dist` folder.
 
 ## License
-
-The software is licensed under MIT.
+Licensed under the MIT License.
